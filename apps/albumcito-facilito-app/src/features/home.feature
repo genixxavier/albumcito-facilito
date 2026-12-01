@@ -61,3 +61,8 @@ Feature: Álbumes en la página de inicio
     When intento dar like al álbum "cody-espacio"
     Then soy redirigido a "/login"
     And no se registra ningún like
+
+  Scenario: Navegar a Acerca de desde la home
+    Given la home carga sus álbumes
+    When abro la página de inicio
+    Then veo el enlace "Acerca de" que lleva a "/about"

@@ -254,4 +254,12 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) =
       expect(setAlbumLike).not.toHaveBeenCalled();
     });
   });
+
+  Scenario("Navegar a Acerca de desde la home", ({ Given, When, Then }) => {
+    Given("la home carga sus álbumes", () => {});
+    When("abro la página de inicio", openHome);
+    Then("veo el enlace {string} que lleva a {string}", (_ctx, name: string, href: string) => {
+      expect(screen.getByRole("link", { name })).toHaveAttribute("href", href);
+    });
+  });
 });

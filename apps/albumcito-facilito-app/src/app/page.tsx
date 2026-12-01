@@ -51,6 +51,7 @@ export default async function Home() {
       <nav className="mt-2 flex gap-4 text-sm text-indigo-600 underline">
         <Link href="/login">Iniciar sesión</Link>
         <Link href="/signup">Crear cuenta</Link>
+        <Link href="/about">Acerca de</Link>
       </nav>
       <p className="mt-2 text-gray-600">Elige un álbum para ver sus estampas de Cody.</p>
 

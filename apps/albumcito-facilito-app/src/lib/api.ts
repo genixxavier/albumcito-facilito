@@ -179,3 +179,15 @@ export async function setAlbumLike(
   const message = Array.isArray(payload.message) ? payload.message[0] : payload.message;
   return { ok: false, status: res.status, error: message ?? "No se pudo completar la solicitud" };
 }
+
+export interface RandomSticker extends Sticker {
+  albumId: string;
+  albumTitle: string;
+}
+
+/** Público y sin caché: cada llamada debe devolver una estampa distinta al azar. */
+export async function getRandomSticker(): Promise<RandomSticker> {
+  const res = await fetch(`${API_URL}/stickers/random`, { cache: "no-store" });
+  if (!res.ok) throw new Error(`No se pudo obtener una estampa aleatoria (${res.status})`);
+  return res.json();
+}

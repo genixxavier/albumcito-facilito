@@ -2,7 +2,15 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { addToCollection, login, setAlbumLike, signup, type AuthResponse } from "@/lib/api";
+import {
+  addToCollection,
+  getRandomSticker,
+  login,
+  setAlbumLike,
+  signup,
+  type AuthResponse,
+  type RandomSticker,
+} from "@/lib/api";
 import { clearSession, getSession, setSession } from "@/lib/session";
 
 export interface FormState {
@@ -77,4 +85,16 @@ export async function toggleLikeAction(data: FormData): Promise<void> {
   const result = await setAlbumLike(token, field(data, "albumId"), field(data, "like") === "true");
   if (!result.ok && result.status === 401) redirect("/login");
   revalidatePath("/");
+}
+
+export type RandomStickerState = { ok: true; sticker: RandomSticker } | { ok: false; error: string };
+
+/** Pública: no requiere sesión ni toca la colección. */
+export async function getRandomStickerAction(): Promise<RandomStickerState> {
+  try {
+    return { ok: true, sticker: await getRandomSticker() };
+  } catch (error) {
+    console.error("getRandomStickerAction falló", error);
+    return { ok: false, error: "No se pudo obtener una estampa. Inténtalo de nuevo." };
+  }
 }
