@@ -1,4 +1,4 @@
-import { getRandomSticker } from "@/lib/api";
+import { getRandomSticker, getTopStickers } from "@/lib/api";
 
 describe("getRandomSticker", () => {
   const fetchMock = vi.fn();
@@ -20,5 +20,22 @@ describe("getRandomSticker", () => {
   it("lanza un error si la API responde 404", async () => {
     fetchMock.mockResolvedValue({ ok: false, status: 404, json: async () => ({}) });
     await expect(getRandomSticker()).rejects.toThrow(/404/);
+  });
+});
+
+describe("getTopStickers", () => {
+  const fetchMock = vi.fn();
+  beforeEach(() => vi.stubGlobal("fetch", fetchMock));
+  afterEach(() => {
+    fetchMock.mockReset();
+    vi.unstubAllGlobals();
+  });
+
+  it("añade ?limit= solo cuando se indica", async () => {
+    fetchMock.mockResolvedValue({ ok: true, status: 200, json: async () => [] });
+    await getTopStickers();
+    await getTopStickers(10);
+    expect(String(fetchMock.mock.calls[0][0])).toMatch(/\/stickers\/top$/);
+    expect(String(fetchMock.mock.calls[1][0])).toMatch(/\/stickers\/top\?limit=10$/);
   });
 });

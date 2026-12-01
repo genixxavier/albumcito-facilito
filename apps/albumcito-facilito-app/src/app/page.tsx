@@ -51,6 +51,7 @@ export default async function Home() {
       <nav className="mt-2 flex gap-4 text-sm text-indigo-600 underline">
         <Link href="/login">Iniciar sesión</Link>
         <Link href="/signup">Crear cuenta</Link>
+        <Link href="/stickers/top">Estampas populares</Link>
         <Link href="/about">Acerca de</Link>
       </nav>
       <p className="mt-2 text-gray-600">Elige un álbum para ver sus estampas de Cody.</p>
@@ -60,6 +61,11 @@ export default async function Home() {
           <h2 id="top-stickers" className="text-xl font-semibold">
             Estampas top
           </h2>
+          <p className="mt-1 text-sm">
+            <Link href="/stickers/top" className="text-indigo-600 underline">
+              Ver todas las estampas populares
+            </Link>
+          </p>
           <ol aria-label="Estampas top" className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {topStickers.map((sticker) => (
               <li key={sticker.id} className="rounded-xl border border-gray-200 p-4">

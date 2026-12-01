@@ -142,8 +142,9 @@ export async function getTopAlbums(): Promise<AlbumSummary[]> {
   return res.json();
 }
 
-export async function getTopStickers(): Promise<TopSticker[]> {
-  const res = await apiFetch("/stickers/top");
+/** `limit` opcional (1–20 en la API; por defecto 5). */
+export async function getTopStickers(limit?: number): Promise<TopSticker[]> {
+  const res = await apiFetch(limit === undefined ? "/stickers/top" : `/stickers/top?limit=${limit}`);
   if (!res.ok) throw new Error(`No se pudo cargar el ranking de estampas (${res.status})`);
   return res.json();
 }
