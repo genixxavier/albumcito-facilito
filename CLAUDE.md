@@ -18,16 +18,13 @@ Cada componente tiene su propio `CLAUDE.md` con comandos y convenciones; consúl
 - Paquete `@albumcito/api`: NestJS 12 + TypeScript (ESM, Express 5), tests con Vitest, lint con oxlint, formato con Prettier.
 - Estado: solo setup base (`GET /` responde "Hello World!"); módulo `auth` (signup/login/me con JWT, usuarios in-memory); sin base de datos todavía.
 - Puerto por defecto 3000 (variable `PORT`).
-- Comandos y convenciones: ver `services/albumcito-facilito-api/CLAUDE.md`.
+- Todo el trabajo de backend se delega al subagente **`backed-architect`** (`.claude/agents/backed-architect.md`): usa la herramienta Agent con `subagent_type: "backed-architect"` cuando la tarea toque `services/albumcito-facilito-api/`. Ver `services/albumcito-facilito-api/CLAUDE.md`.
 - Tareas desde la raíz: `pnpm turbo run build|lint|test --filter=@albumcito/api`.
 
 ## App frontend (`apps/albumcito-facilito-app`)
 
-- Paquete `@albumcito/app`: Next.js 16 (App Router) + React 19 + TypeScript + Tailwind CSS v4, tests con Vitest + Testing Library, lint con ESLint (`eslint-config-next`).
-- Estado: solo setup base (página de inicio); sin cliente de API ni dominio todavía.
-- Puerto por defecto de `next dev` 3000, igual que la API: al correr ambos a la vez, cambia uno (`-p`).
-- Comandos y convenciones: ver `apps/albumcito-facilito-app/CLAUDE.md`.
-- Tareas desde la raíz: `pnpm turbo run dev|build|lint|test|check-types --filter=@albumcito/app`.
+- Todo el trabajo de frontend (páginas, componentes, Server Actions, estilos, tests) se delega al subagente **`frontend-developer`** (`.claude/agents/frontend-developer.md`), que ya lleva el stack, comandos y convenciones.
+- **Cómo invocarlo**: usa la herramienta Agent con `subagent_type: "frontend-developer"` cada vez que la tarea toque `apps/albumcito-facilito-app/`, p. ej. "Usa el agente frontend-developer para añadir X". Pásale en el prompt el objetivo y cualquier cambio de contrato de la API.
 
 ## Cómo trabajan juntos
 
