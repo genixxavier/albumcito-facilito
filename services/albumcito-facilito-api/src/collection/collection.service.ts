@@ -1,4 +1,5 @@
 import {
+  Inject,
   Injectable,
   NotFoundException,
   UnauthorizedException,
@@ -11,7 +12,12 @@ import {
   type OnboardingCompletedEvent,
 } from '../onboarding/onboarding.events.js';
 import { CollectionRepository } from './collection.repository.js';
-import type { Collection, TopSticker } from './collection.types.js';
+import { RANDOM_SOURCE, type RandomSource } from './random-source.js';
+import type {
+  Collection,
+  RandomSticker,
+  TopSticker,
+} from './collection.types.js';
 
 @Injectable()
 export class CollectionService {
@@ -20,6 +26,7 @@ export class CollectionService {
     private readonly albums: AlbumsRepository,
     private readonly users: UsersRepository,
     private readonly events: EventEmitter2,
+    @Inject(RANDOM_SOURCE) private readonly rng: RandomSource,
   ) {}
 
   list(userId: string): Collection {
@@ -71,5 +78,19 @@ export class CollectionService {
           b.collectorCount - a.collectorCount || a.id.localeCompare(b.id),
       )
       .slice(0, limit);
+  }
+
+  /** Estampa al azar del catálogo, o `undefined` si no hay estampas. */
+  random(): RandomSticker | undefined {
+    const all = this.albums.findAll().flatMap((album) =>
+      album.stickers.map((sticker) => ({
+        ...sticker,
+        albumId: album.id,
+        albumTitle: album.title,
+      })),
+    );
+    if (all.length === 0) return undefined;
+    const index = Math.min(all.length - 1, Math.floor(this.rng() * all.length));
+    return all[index];
   }
 }

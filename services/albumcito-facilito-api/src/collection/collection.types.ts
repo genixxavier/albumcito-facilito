@@ -14,3 +14,9 @@ export interface TopSticker extends Sticker {
   albumId: string;
   collectorCount: number;
 }
+
+/** Estampa del catálogo elegida al azar, con su álbum. */
+export interface RandomSticker extends Sticker {
+  albumId: string;
+  albumTitle: string;
+}

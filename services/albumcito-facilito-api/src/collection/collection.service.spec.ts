@@ -8,6 +8,7 @@ import { UsersRepository } from '../auth/users.repository.js';
 import { ONBOARDING_COMPLETED } from '../onboarding/onboarding.events.js';
 import { CollectionRepository } from './collection.repository.js';
 import { CollectionService } from './collection.service.js';
+import { RANDOM_SOURCE } from './random-source.js';
 
 const CREATED_AT = '2026-01-01T10:00:00.000Z';
 
@@ -24,10 +25,13 @@ const makeUser = (onboarding: boolean | null): User => ({
 describe('CollectionService', () => {
   let service: CollectionService;
   let users: UsersRepository;
+  let moduleAlbums: AlbumsRepository;
   let emit: ReturnType<typeof vi.fn>;
+  let random: ReturnType<typeof vi.fn>;
 
   const setup = async (onboarding: boolean | null) => {
     emit = vi.fn();
+    random = vi.fn().mockReturnValue(0);
     const moduleRef = await Test.createTestingModule({
       providers: [
         CollectionService,
@@ -35,10 +39,12 @@ describe('CollectionService', () => {
         AlbumsRepository,
         UsersRepository,
         { provide: EventEmitter2, useValue: { emit } },
+        { provide: RANDOM_SOURCE, useValue: random },
       ],
     }).compile();
     service = moduleRef.get(CollectionService);
     users = moduleRef.get(UsersRepository);
+    moduleAlbums = moduleRef.get(AlbumsRepository);
     users.create(makeUser(onboarding));
   };
 
@@ -139,6 +145,90 @@ describe('CollectionService', () => {
       service.add('u1', 'aventuras-1');
       service.add('u1', 'aventuras-2');
       expect(service.top(1)).toHaveLength(1);
+    });
+  });
+
+  describe('random', () => {
+    it('devuelve la primera estampa con azar 0 incluyendo álbum', async () => {
+      await setup(null);
+      random.mockReturnValue(0);
+      expect(service.random()).toEqual({
+        id: 'aventuras-1',
+        number: 1,
+        name: 'Cody despierta',
+        albumId: 'cody-aventuras',
+        albumTitle: 'Las aventuras de Cody',
+      });
+    });
+
+    it('devuelve la última estampa con azar cercano a 1', async () => {
+      await setup(null);
+      random.mockReturnValue(0.999999);
+      expect(service.random()?.id).toBe('programador-5');
+    });
+
+    it('devuelve undefined si el catálogo está vacío', async () => {
+      await setup(null);
+      vi.spyOn(moduleAlbums, 'findAll').mockReturnValue([]);
+      expect(service.random()).toBeUndefined();
+    });
+
+    it.each([
+      [0, 'aventuras-1'],
+      [0.5, 'espacio-3'],
+      [0.34, 'espacio-1'],
+      [0.25, 'aventuras-4'],
+      [0.92, 'programador-5'],
+      [1, 'programador-5'],
+    ])('con azar %s elige la estampa %s', async (value, id) => {
+      await setup(null);
+      random.mockReturnValue(value);
+      expect(service.random()?.id).toBe(id);
+    });
+
+    it('con una sola estampa en el catálogo siempre la devuelve', async () => {
+      await setup(null);
+      vi.spyOn(moduleAlbums, 'findAll').mockReturnValue([
+        {
+          id: 'solo',
+          title: 'Álbum solo',
+          description: 'd',
+          stickers: [{ id: 'solo-1', number: 1, name: 'Única' }],
+        },
+      ]);
+      for (const value of [0, 0.5, 0.999999]) {
+        random.mockReturnValue(value);
+        expect(service.random()).toEqual({
+          id: 'solo-1',
+          number: 1,
+          name: 'Única',
+          albumId: 'solo',
+          albumTitle: 'Álbum solo',
+        });
+      }
+    });
+
+    it('asocia cada estampa con el álbum al que pertenece', async () => {
+      await setup(null);
+      random.mockReturnValue(0.5);
+      expect(service.random()).toMatchObject({
+        albumId: 'cody-espacio',
+        albumTitle: 'Cody en el espacio',
+      });
+      random.mockReturnValue(0.999);
+      expect(service.random()).toMatchObject({
+        albumId: 'cody-programador',
+        albumTitle: 'Cody programador',
+      });
+    });
+
+    it('no muta el catálogo', async () => {
+      await setup(null);
+      const before = structuredClone(moduleAlbums.findAll());
+      random.mockReturnValue(0.3);
+      service.random();
+      service.random();
+      expect(moduleAlbums.findAll()).toEqual(before);
     });
   });
 });

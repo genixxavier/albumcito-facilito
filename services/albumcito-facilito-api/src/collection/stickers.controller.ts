@@ -1,7 +1,13 @@
-import { Controller, Get, ParseIntPipe, Query } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  NotFoundException,
+  ParseIntPipe,
+  Query,
+} from '@nestjs/common';
 import { resolveLimit } from '../common/limit.js';
 import { CollectionService } from './collection.service.js';
-import type { TopSticker } from './collection.types.js';
+import type { RandomSticker, TopSticker } from './collection.types.js';
 
 @Controller('stickers')
 export class StickersController {
@@ -12,5 +18,12 @@ export class StickersController {
     @Query('limit', new ParseIntPipe({ optional: true })) limit?: number,
   ): TopSticker[] {
     return this.collection.top(resolveLimit(limit));
+  }
+
+  @Get('random')
+  random(): RandomSticker {
+    const sticker = this.collection.random();
+    if (!sticker) throw new NotFoundException('No hay estampas en el catálogo');
+    return sticker;
   }
 }
